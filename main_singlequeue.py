@@ -160,10 +160,9 @@ if __name__ == "__main__":
         
         manager = mp.Manager()
         results = manager.dict()
-        # result_arr = manager.Array()
-        q = mp.Manager().Queue(maxsize=1000000)
+        q = mp.Queue(maxsize=1000000) # Important to set max size. In case something goes wrong with the workers, the memory won't be overwhelmed.
         
-        fpath = "./1brc/measurements_1mil.txt"
+        fpath = "./1brc/measurements_1000.txt"
         n_processors = 15
         
         read_file_process = mp.Process(target = read_file, kwargs = {"path": fpath, "queue": q})
@@ -171,54 +170,42 @@ if __name__ == "__main__":
         read_file_process.start()
         
         time.sleep(2)
-        
-        # see here for call back: https://stackoverflow.com/questions/8533318/multiprocessing-pool-when-to-use-apply-apply-async-or-map
-        
-        with mp.Pool(processes = n_processors) as pool:
-        
-            results = [pool.apply_async(task_pool, args=(q, _)) for _ in range(n_processors)]
             
-            for r in results:
-                
-                r.wait()
-                
-        print([_.get() for _ in results])
+        task_processes = []
+        
+        for i in range(n_processors):
+        
+            p_ = mp.Process(target=task, args=(q, i, results))
             
-        # task_processes = []
-        
-        # for i in range(n_processors):
-        
-        #     p_ = mp.Process(target=task, args=(q, i, results))
+            p_.start()
             
-        #     p_.start()
+            task_processes.append(p_)
+        
+        print(f"Stage 1: {dt.datetime.now() - start}")
+        
+        for p_ in task_processes:
             
-        #     task_processes.append(p_)
-        
-        # print(f"Stage 1: {dt.datetime.now() - start}")
-        
-        # for p_ in task_processes:
+            p_.join()
             
-        #     p_.join()
-            
-        # print(f"Stage 2: {dt.datetime.now() - start}")
+        print(f"Stage 2: {dt.datetime.now() - start}")
         
-        # final_result = Accumulator()
+        final_result = Accumulator()
         
-        # for i, a in results.items():
+        for i, a in results.items():
         
-        #     final_result += a
+            final_result += a
         
-        # print(f"Stage 3: {dt.datetime.now() - start}")
+        print(f"Stage 3: {dt.datetime.now() - start}")
         
-        # read_file_process.join()
+        read_file_process.join()
         
         duration = dt.datetime.now() - start
         
-        # final_result.print()
+        final_result.print()
         
         print(f"Time taken: {duration}")
         
-        # profile.print_stats()
+        profile.print_stats()
 
 
 
