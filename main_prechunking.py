@@ -156,9 +156,9 @@ def process_chunk(data: str):
 
 if __name__ == "__main__":
     
-    fpath = "./1brc/measurements_1mil.txt"
+    fpath = "./data/measurements.txt"
     
-    n_processors = 8
+    n_processors = 16
     
     start = dt.datetime.now()
     

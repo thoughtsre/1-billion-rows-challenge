@@ -1,0 +1,3 @@
+[submodule "1brc-python"]
+	path = 1brc
+	url = https://github.com/ifnesi/1brc.git
