@@ -162,7 +162,7 @@ if __name__ == "__main__":
     
     start = dt.datetime.now()
     
-    chunks = get_chunks(fpath, n_processors*2)
+    chunks = get_chunks(fpath, n_processors*10)
     
     results = []
     
@@ -170,13 +170,13 @@ if __name__ == "__main__":
         
         with open(fpath, "r+b") as f:
         
-            with mmap.mmap(f.fileno(), 0) as mfile:
+            with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mfile:
                 
                 for chunk_start, chunk_end in chunks:
                     
-                    data = mfile[chunk_start: chunk_end].decode("utf-8")
+                    # data = mfile[chunk_start: chunk_end].decode("utf-8")
         
-                    results.append(pool.apply_async(process_chunk, args=(data,)))
+                    results.append(pool.apply_async(process_chunk, args=(mfile[chunk_start: chunk_end].decode("utf-8"),)))
         
         for r in results:
             
