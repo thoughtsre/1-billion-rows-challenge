@@ -1,3 +1,5 @@
+> **This repo has been migrated to [GitHub](https://github.com/thoughtsre/1-billion-rows-challenge).**
+
 # 1 Billion Rows Challenge
 
 This is my version of the 1 billion rows challenge (1brc) in Python.
